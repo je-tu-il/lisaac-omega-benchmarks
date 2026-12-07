@@ -189,6 +189,7 @@
         <button aria-current="page" onclick="scrollToSec('kpis', this)">Chiffres clés</button>
         <button onclick="scrollToSec('charts', this)">Graphiques comparatifs</button>
         <button onclick="scrollToSec('cop-code', this)">Modèle -cop</button>
+        <button onclick="scrollToSec('playground', this)">Tester en local</button>
         <button onclick="scrollToSec('projects', this)">Les 13 dépôts</button>
       </nav>
     </div>
@@ -292,6 +293,31 @@
   ( lsort_radix_bucket(d, off, cnt)
     r.done  <span class="code-comment">// Message asynchrone, zéro lock</span>
   )</code></pre>
+    </section>
+
+    <!-- Interactive Quickstart / Playground -->
+    <section id="playground" class="frame section-block">
+      <div class="section-head">
+        <h2>Reproduire en 1 commande</h2>
+        <div class="filter-bar" role="group" aria-label="Choisir un projet">
+          <button class="filter-btn" aria-pressed="true" onclick="selectSnippet('lsort', this)">lsort</button>
+          <button class="filter-btn" aria-pressed="false" onclick="selectSnippet('lllama', this)">lllama</button>
+          <button class="filter-btn" aria-pressed="false" onclick="selectSnippet('lparticles', this)">lparticles</button>
+          <button class="filter-btn" aria-pressed="false" onclick="selectSnippet('lhash', this)">lhash</button>
+        </div>
+      </div>
+      <div class="paper-card" style="padding:0;overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--soft-rule);background:var(--paper);">
+          <span id="snipTitle" class="edition" style="color:var(--red-dark);">lsort · Tri Radix parallèle 10M uint32</span>
+          <button onclick="copyCmd()" class="button" style="min-height:34px;padding:4px 12px;font-size:.8rem;">Copier la commande</button>
+        </div>
+        <pre id="snipCmd" class="code-sheet" style="margin:0;border:0;"><code>git clone https://github.com/je-tu-il/lsort-lisaac.git
+.\bin\lisaac.exe lsort.li -cop -hyper_boost -cc_option "-march=native" -q
+.\lsort.exe 10000000</code></pre>
+        <div id="snipOut" style="padding:14px 20px;font:400 .84rem/1.5 var(--mono);color:var(--muted);border-top:1px solid var(--soft-rule);">
+          Sortie mesurée : lsort (10000000 uint32, 8 COP workers + Radix Sort): 64.58 ms (154.9 M items/s) | verified=OK
+        </div>
+      </div>
     </section>
 
     <!-- All 8 Repositories -->
@@ -490,6 +516,42 @@
         const tags = card.getAttribute('data-tags') || '';
         card.style.display = (tag === 'all' || tags.includes(tag)) ? 'flex' : 'none';
       });
+    }
+
+    const SNIPPETS = {
+      lsort: {
+        title: 'lsort · Tri Radix parallèle 10M uint32',
+        cmd: 'git clone https://github.com/je-tu-il/lsort-lisaac.git\n.\\bin\\lisaac.exe lsort.li -cop -hyper_boost -cc_option "-march=native" -q\n.\\lsort.exe 10000000',
+        out: 'Sortie mesurée : lsort (10000000 uint32, 8 COP workers + Radix Sort): 64.58 ms (154.9 M items/s) | verified=OK'
+      },
+      lllama: {
+        title: 'lllama · Inférence LLM Llama2-15M sur CPU',
+        cmd: 'git clone https://github.com/je-tu-il/lllama-lisaac.git\n.\\bin\\lisaac.exe lllama.li -hyper_boost -cc_option "-march=native -ffast-math" -q\n.\\lllama.exe stories15M.bin tokenizer.bin 200',
+        out: 'Sortie mesurée : Generated 200 tokens in 662.63 ms -> 301.83 tokens/sec'
+      },
+      lparticles: {
+        title: 'lparticles · Physique 100 000 particules AVX2',
+        cmd: 'git clone https://github.com/je-tu-il/lparticles-lisaac.git\n.\\bin\\lisaac.exe lparticles.li -cop -hyper_boost -cc_option "-march=native -ffast-math" -q\n.\\lparticles.exe 100000 600',
+        out: 'Sortie mesurée : lparticles (100000 particles, 600 frames, 8 COP workers + AVX2): 20.32 ms total -> 29532.5 FPS'
+      },
+      lhash: {
+        title: 'lhash · Hacheur parallèle multi-Go/s',
+        cmd: 'git clone https://github.com/je-tu-il/lhash-lisaac.git\n.\\bin\\lisaac.exe lhash.li -cop -hyper_boost -cc_option "-march=native" -q\n.\\lhash.exe stories15M.bin',
+        out: 'Sortie mesurée : lhash (LisaacOmega -cop, 8 workers): 60816028 bytes -> 788dbdb4180df330 in 3.24 ms (17.48 GB/s)'
+      }
+    };
+
+    function selectSnippet(key, btn) {
+      btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      const s = SNIPPETS[key];
+      document.getElementById('snipTitle').textContent = s.title;
+      document.getElementById('snipCmd').textContent = s.cmd;
+      document.getElementById('snipOut').textContent = s.out;
+    }
+
+    function copyCmd() {
+      navigator.clipboard.writeText(document.getElementById('snipCmd').textContent);
     }
   </script>
 </body>
