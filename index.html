@@ -166,16 +166,16 @@
             <span>Voir les graphiques</span>
             <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7l7 7-7 7"/></svg>
           </a>
-          <a href="#projects" class="button">Les 11 dépôts</a>
+          <a href="#projects" class="button">Les 12 dépôts</a>
         </div>
       </div>
 
-      <aside class="issue" aria-label="11 benchmarks face à Rust, NumPy et Python">
+      <aside class="issue" aria-label="12 benchmarks face à Rust, NumPy et Python">
         <div class="issue-top edition">
-          <span>N° 01 — 11</span>
+          <span>N° 01 — 12</span>
           <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10m0 0V7m0 10H7"/></svg>
         </div>
-        <div class="issue-number" aria-hidden="true">11</div>
+        <div class="issue-number" aria-hidden="true">12</div>
         <div class="issue-bottom">
           <span>programmes</span>
           <span>vs Rust · NumPy · Python</span>
@@ -189,7 +189,7 @@
         <button aria-current="page" onclick="scrollToSec('kpis', this)">Chiffres clés</button>
         <button onclick="scrollToSec('charts', this)">Graphiques comparatifs</button>
         <button onclick="scrollToSec('cop-code', this)">Modèle -cop</button>
-        <button onclick="scrollToSec('projects', this)">Les 11 dépôts</button>
+        <button onclick="scrollToSec('projects', this)">Les 12 dépôts</button>
       </nav>
     </div>
 
@@ -297,9 +297,9 @@
     <!-- All 8 Repositories -->
     <section id="projects" class="frame section-block" style="border-bottom:0;">
       <div class="section-head">
-        <h2>Les 11 dépôts open-source</h2>
+        <h2>Les 12 dépôts open-source</h2>
         <div class="filter-bar" role="group" aria-label="Filtrer les projets">
-          <button class="filter-btn" aria-pressed="true" onclick="filterCards('all', this)">Tous (11)</button>
+          <button class="filter-btn" aria-pressed="true" onclick="filterCards('all', this)">Tous (12)</button>
           <button class="filter-btn" aria-pressed="false" onclick="filterCards('cop', this)">Parallèle (-cop)</button>
           <button class="filter-btn" aria-pressed="false" onclick="filterCards('simd', this)">SIMD / AVX2</button>
           <button class="filter-btn" aria-pressed="false" onclick="filterCards('net', this)">Réseau</button>
@@ -307,6 +307,13 @@
       </div>
 
       <div class="repo-grid">
+        <a href="https://github.com/je-tu-il/lzip-lisaac" target="_blank" rel="noopener" data-tags="cop" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">lzip</span><span class="tag">9x vs Python</span></div>
+            <p class="repo-desc">Compresseur LZ4 parallèle sur 8 workers (32,3 Mo → 11,4 Mo).</p>
+          </div>
+          <div class="repo-stat">68,13 ms · 474,4 Mo/s</div>
+        </a>
         <a href="https://github.com/je-tu-il/lparticles-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="repo-card">
           <div>
             <div class="repo-top"><span class="repo-name">lparticles</span><span class="tag">33,2x vs NumPy</span></div>
