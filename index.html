@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LisaacΩ Benchmarks — Real-World Performance Showcase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background: #090d16; color: #e2e8f0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(17, 24, 39, 0.72); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.16); }
+    .glow { box-shadow: 0 0 35px rgba(14, 165, 233, 0.18); }
+    .grad-text { background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Hero -->
+  <header class="max-w-6xl mx-auto px-6 pt-14 pb-10 text-center">
+    <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-sky-500/10 text-sky-400 border border-sky-500/30 mb-5">
+      Systems Language • Lock-Free Actors (-cop) • Native C + AVX2
+    </span>
+    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-4">
+      <span class="grad-text">LisaacΩ</span> Performance Benchmarks
+    </h1>
+    <p class="text-slate-400 max-w-2xl mx-auto text-lg">
+      8 real-world benchmarks comparing <strong>LisaacΩ</strong> directly against <strong>Rust 1.99 (-O3 native)</strong>, <strong>NumPy / OpenBLAS</strong>, <strong>Python</strong>, and native Windows tools on an 8-core machine.
+    </p>
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a href="https://github.com/je-tu-il/lisaac-omega-benchmarks" target="_blank"
+         class="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition">
+        View Hub on GitHub
+      </a>
+      <a href="#projects"
+         class="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition">
+        Explore All 8 Projects
+      </a>
+    </div>
+  </header>
+
+  <!-- Key Highlights -->
+  <section class="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+    <div class="glass glow rounded-2xl p-5 text-center">
+      <div class="text-3xl font-extrabold text-sky-400">3.3x</div>
+      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">Faster than Rust</div>
+      <div class="text-xs text-slate-500 mt-1">lsort (10M uint32)</div>
+    </div>
+    <div class="glass glow rounded-2xl p-5 text-center">
+      <div class="text-3xl font-extrabold text-emerald-400">23.7x</div>
+      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">Faster than Python</div>
+      <div class="text-xs text-slate-500 mt-1">lcsv (1M rows / 50.6ms)</div>
+    </div>
+    <div class="glass glow rounded-2xl p-5 text-center">
+      <div class="text-3xl font-extrabold text-indigo-400">485k</div>
+      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">HTTP req/sec</div>
+      <div class="text-xs text-slate-500 mt-1">lhttp (8 COP workers)</div>
+    </div>
+    <div class="glass glow rounded-2xl p-5 text-center">
+      <div class="text-3xl font-extrabold text-amber-400">146.2</div>
+      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">GFLOPS (float32)</div>
+      <div class="text-xs text-slate-500 mt-1">lgemm (86% of OpenBLAS)</div>
+    </div>
+  </section>
+
+  <!-- Charts Grid -->
+  <main class="max-w-6xl mx-auto px-6 space-y-8 mb-16">
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- Chart 1: lsort -->
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-white">1. Sorting 10M Integers (lsort)</h2>
+          <span class="text-xs px-2.5 py-1 rounded bg-sky-500/15 text-sky-300 font-semibold">Higher = Better</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">Throughput in Million integers/sec (10,000,000 uint32)</p>
+        <canvas id="chartSort" height="170"></canvas>
+      </div>
+
+      <!-- Chart 2: lcsv -->
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-white">2. CSV 1M Rows / 32.3 MB (lcsv)</h2>
+          <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Lower = Better</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">Execution time in milliseconds (parse + sum column)</p>
+        <canvas id="chartCsv" height="170"></canvas>
+      </div>
+
+      <!-- Chart 3: ljson -->
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-white">3. 20 MB JSON Parsing (ljson)</h2>
+          <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Lower = Better</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">Execution time in milliseconds (200,000 objects, AVX2)</p>
+        <canvas id="chartJson" height="170"></canvas>
+      </div>
+
+      <!-- Chart 4: lhttp & lkv -->
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-white">4. Network Throughput (lhttp & lkv)</h2>
+          <span class="text-xs px-2.5 py-1 rounded bg-sky-500/15 text-sky-300 font-semibold">Higher = Better</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">Operations / Requests per second on Windows localhost</p>
+        <canvas id="chartNet" height="170"></canvas>
+      </div>
+
+    </div>
+
+    <!-- All 8 Projects Cards -->
+    <section id="projects" class="pt-4">
+      <h2 class="text-2xl font-bold text-white mb-6">All 8 Open-Source Benchmark Repositories</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <a href="https://github.com/je-tu-il/lsort-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
+          <div class="text-sky-400 font-bold text-base">lsort</div>
+          <div class="text-xs text-slate-400 mt-1">Parallel O(N) Radix Sort (-cop)</div>
+          <div class="mt-3 text-sm font-semibold text-white">64.58 ms <span class="text-emerald-400 text-xs">(3.3x vs Rust)</span></div>
+        </a>
+
+        <a href="https://github.com/je-tu-il/lcsv-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
+          <div class="text-sky-400 font-bold text-base">lcsv</div>
+          <div class="text-xs text-slate-400 mt-1">Parallel CSV Aggregator (-cop)</div>
+          <div class="mt-3 text-sm font-semibold text-white">50.6 ms <span class="text-emerald-400 text-xs">(2x vs Rust)</span></div>
+        </a>
+
+        <a href="https://github.com/je-tu-il/ljson-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
+          <div class="text-sky-400 font-bold text-base">ljson</div>
+          <div class="text-xs text-slate-400 mt-1">AVX2 SIMD JSON Parser</div>
+          <div class="mt-3 text-sm font-semibold text-white">48.5 ms <span class="text-sky-300 text-xs">(On par w/ Rust)</span></div>
+        </a>
+
+        <a href="https://github.com/je-tu-il/lray-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
+          <div class="text-sky-400 font-bold text-base">lray</div>
+          <div class="text-xs text-slate-400 mt-1">1080p Parallel Raytracer (-cop)</div>
+          <div class="mt-3 text-sm font-semibold text-white">56.9 ms <span class="text-sky-300 text-xs">(36.4M px/s)</span></div>
+        </a>
+
+        <a href="https://github.com/je-tu-il/lgemm-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
+          <div class="text-sky-400 font-bold text-base">lgemm</div>
+          <div class="text-xs text-slate-400 mt-1">AVX2+FMA Matrix Engine (-cop)</div>
+          <div class="mt-3 text-sm font-semibold text-white">146.2 GFLOPS <span class="text-amber-300 text-xs">(86% OpenBLAS)</span></div>
+        </a>
+
+        <a href="https://github.com/je-tu-il/lhttp-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
+          <div class="text-sky-400 font-bold text-base">lhttp</div>
+          <div class="text-xs text-slate-400 mt-1">Parallel HTTP/1.1 Server (-cop)</div>
+          <div class="mt-3 text-sm font-semibold text-white">485,599 req/s <span class="text-emerald-400 text-xs">(80x vs Python)</span></div>
+        </a>
+
+        <a href="https://github.com/je-tu-il/lgrep-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
+          <div class="text-sky-400 font-bold text-base">lgrep</div>
+          <div class="text-xs text-slate-400 mt-1">Parallel Text Search (-cop)</div>
+          <div class="mt-3 text-sm font-semibold text-white">229.2 ms <span class="text-emerald-400 text-xs">(5.5x vs findstr)</span></div>
+        </a>
+
+        <a href="https://github.com/je-tu-il/lkv-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
+          <div class="text-sky-400 font-bold text-base">lkv</div>
+          <div class="text-xs text-slate-400 mt-1">In-Memory KV Store (FNV-1a)</div>
+          <div class="mt-3 text-sm font-semibold text-white">945,600 ops/s <span class="text-emerald-400 text-xs">(1.65x vs Python)</span></div>
+        </a>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
+    Built with LisaacΩ (`-cop -hyper_boost -cc_option "-march=native"`) • Reproducible benchmarks on 8-core Windows
+  </footer>
+
+  <script>
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+    const LISAAC_COLOR = '#38bdf8';
+    const RUST_COLOR = '#fb923c';
+    const NUMPY_COLOR = '#a78bfa';
+    const PY_COLOR = '#475569';
+
+    new Chart(document.getElementById('chartSort'), {
+      type: 'bar',
+      data: {
+        labels: ['LisaacΩ lsort (-cop)', 'NumPy np.sort', 'Rust 1.99 sort_unstable', 'Python sorted()'],
+        datasets: [{
+          label: 'M integers/sec',
+          data: [154.9, 100.3, 46.9, 1.3],
+          backgroundColor: [LISAAC_COLOR, NUMPY_COLOR, RUST_COLOR, PY_COLOR],
+          borderRadius: 6
+        }]
+      },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('chartCsv'), {
+      type: 'bar',
+      data: {
+        labels: ['LisaacΩ lcsv (-cop)', 'Rust 1.99 std (-O3)', 'Python csv.reader (C)'],
+        datasets: [{
+          label: 'Time (ms)',
+          data: [50.6, 101.5, 1200.2],
+          backgroundColor: [LISAAC_COLOR, RUST_COLOR, PY_COLOR],
+          borderRadius: 6
+        }]
+      },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('chartJson'), {
+      type: 'bar',
+      data: {
+        labels: ['Rust 1.99 (-O3)', 'LisaacΩ ljson (AVX2)', 'Python json.load (C)'],
+        datasets: [{
+          label: 'Time (ms)',
+          data: [48.2, 48.5, 661.8],
+          backgroundColor: [RUST_COLOR, LISAAC_COLOR, PY_COLOR],
+          borderRadius: 6
+        }]
+      },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('chartNet'), {
+      type: 'bar',
+      data: {
+        labels: ['LisaacΩ lkv (ops/s)', 'Python KV (ops/s)', 'LisaacΩ lhttp Pipelined', 'Python HTTP'],
+        datasets: [{
+          label: 'Throughput / sec',
+          data: [945600, 573796, 485599, 6081],
+          backgroundColor: [LISAAC_COLOR, PY_COLOR, '#34d399', PY_COLOR],
+          borderRadius: 6
+        }]
+      },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+  </script>
+</body>
+</html>
