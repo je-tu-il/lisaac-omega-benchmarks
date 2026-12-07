@@ -166,16 +166,16 @@
             <span>Voir les graphiques</span>
             <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7l7 7-7 7"/></svg>
           </a>
-          <a href="#projects" class="button">Les 13 dépôts</a>
+          <a href="#projects" class="button">Les 14 dépôts</a>
         </div>
       </div>
 
-      <aside class="issue" aria-label="13 benchmarks face à Rust, NumPy et Python">
+      <aside class="issue" aria-label="14 benchmarks face à Rust, NumPy et Python">
         <div class="issue-top edition">
-          <span>N° 01 — 13</span>
+          <span>N° 01 — 14</span>
           <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10m0 0V7m0 10H7"/></svg>
         </div>
-        <div class="issue-number" aria-hidden="true">13</div>
+        <div class="issue-number" aria-hidden="true">14</div>
         <div class="issue-bottom">
           <span>programmes</span>
           <span>vs Rust · NumPy · Python</span>
@@ -190,7 +190,7 @@
         <button onclick="scrollToSec('charts', this)">Graphiques comparatifs</button>
         <button onclick="scrollToSec('cop-code', this)">Modèle -cop</button>
         <button onclick="scrollToSec('playground', this)">Tester en local</button>
-        <button onclick="scrollToSec('projects', this)">Les 13 dépôts</button>
+        <button onclick="scrollToSec('projects', this)">Les 14 dépôts</button>
       </nav>
     </div>
 
@@ -323,9 +323,9 @@
     <!-- All 8 Repositories -->
     <section id="projects" class="frame section-block" style="border-bottom:0;">
       <div class="section-head">
-        <h2>Les 13 dépôts open-source</h2>
+        <h2>Les 14 dépôts open-source</h2>
         <div class="filter-bar" role="group" aria-label="Filtrer les projets">
-          <button class="filter-btn" aria-pressed="true" onclick="filterCards('all', this)">Tous (13)</button>
+          <button class="filter-btn" aria-pressed="true" onclick="filterCards('all', this)">Tous (14)</button>
           <button class="filter-btn" aria-pressed="false" onclick="filterCards('cop', this)">Parallèle (-cop)</button>
           <button class="filter-btn" aria-pressed="false" onclick="filterCards('simd', this)">SIMD / AVX2</button>
           <button class="filter-btn" aria-pressed="false" onclick="filterCards('net', this)">Réseau</button>
@@ -333,6 +333,13 @@
       </div>
 
       <div class="repo-grid">
+        <a href="https://github.com/je-tu-il/lboy-lisaac" target="_blank" rel="noopener" data-tags="all" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">lboy</span><span class="tag">594x temps réel</span></div>
+            <p class="repo-desc">Émulateur GameBoy (LR35902) headless sur 100 000 frames.</p>
+          </div>
+          <div class="repo-stat">35 485 FPS · 2,82 s</div>
+        </a>
         <a href="https://github.com/je-tu-il/lhash-lisaac" target="_blank" rel="noopener" data-tags="cop" class="repo-card">
           <div>
             <div class="repo-top"><span class="repo-name">lhash</span><span class="tag">17,48 Go/s</span></div>
