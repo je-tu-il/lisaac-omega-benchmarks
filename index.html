@@ -1,190 +1,335 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LisaacΩ Benchmarks — Real-World Performance Showcase</title>
+  <title>LisaacΩ Benchmarks — Real-World Systems Performance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            bg: '#0F172A',
+            surface: '#1B2336',
+            muted: '#272F42',
+            accent: '#22C55E',
+            borderc: '#334155',
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    body { background: #090d16; color: #e2e8f0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .glass { background: rgba(17, 24, 39, 0.72); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.16); }
-    .glow { box-shadow: 0 0 35px rgba(14, 165, 233, 0.18); }
-    .grad-text { background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    body { background-color: #0F172A; color: #F8FAFC; }
+    .card-surface { background-color: #1B2336; border: 1px solid #334155; }
+    .card-surface:hover { border-color: #22C55E; }
+    .accent-glow { box-shadow: 0 0 28px rgba(34, 197, 94, 0.16); }
+    .focus-ring:focus-visible { outline: 2px solid #22C55E; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Hero -->
-  <header class="max-w-6xl mx-auto px-6 pt-14 pb-10 text-center">
-    <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-sky-500/10 text-sky-400 border border-sky-500/30 mb-5">
-      Systems Language • Lock-Free Actors (-cop) • Native C + AVX2
-    </span>
-    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-4">
-      <span class="grad-text">LisaacΩ</span> Performance Benchmarks
-    </h1>
-    <p class="text-slate-400 max-w-2xl mx-auto text-lg">
-      8 real-world benchmarks comparing <strong>LisaacΩ</strong> directly against <strong>Rust 1.99 (-O3 native)</strong>, <strong>NumPy / OpenBLAS</strong>, <strong>Python</strong>, and native Windows tools on an 8-core machine.
-    </p>
-    <div class="mt-7 flex flex-wrap justify-center gap-3">
-      <a href="https://github.com/je-tu-il/lisaac-omega-benchmarks" target="_blank"
-         class="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition">
-        View Hub on GitHub
+  <!-- Top Navigation -->
+  <nav class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0F172A]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 focus-ring rounded-lg px-1 cursor-pointer">
+        <span class="w-8 h-8 rounded-lg bg-accent/15 border border-accent/40 flex items-center justify-center text-accent font-mono font-bold text-sm">LΩ</span>
+        <span class="font-bold tracking-tight text-white text-lg">LisaacΩ <span class="text-slate-400 font-normal text-sm hidden sm:inline">Benchmarks</span></span>
       </a>
-      <a href="#projects"
-         class="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition">
-        Explore All 8 Projects
-      </a>
+      <div class="flex items-center gap-4 sm:gap-6 text-sm font-medium">
+        <a href="#charts" class="text-slate-300 hover:text-white transition focus-ring rounded px-2 py-1 cursor-pointer">Charts</a>
+        <a href="#cop-code" class="text-slate-300 hover:text-white transition focus-ring rounded px-2 py-1 cursor-pointer">COP Model</a>
+        <a href="#projects" class="text-slate-300 hover:text-white transition focus-ring rounded px-2 py-1 cursor-pointer">Repositories</a>
+        <a href="https://github.com/je-tu-il/lisaac-omega-benchmarks" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-accent hover:bg-green-400 text-slate-950 font-semibold transition cursor-pointer focus-ring min-h-[40px]">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-10">
+    <div class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-mono font-medium mb-5">
+        <span class="w-2 h-2 rounded-full bg-accent"></span>
+        8-Core Benchmark Suite • -cop -hyper_boost -march=native
+      </div>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.12]">
+        Native Speed. <span class="text-accent">Zero Locks.</span>
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+        Direct, reproducible benchmarks comparing <strong class="text-white">LisaacΩ</strong> against <strong class="text-orange-400">Rust 1.99 (-O3 native)</strong>, <strong class="text-violet-400">NumPy / OpenBLAS</strong>, and <strong class="text-slate-200">Python</strong> across sorting, parsing, networking, raytracing, and matrix math.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="#charts" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-accent hover:bg-green-400 text-slate-950 font-semibold transition cursor-pointer focus-ring min-h-[44px]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+          Inspect Benchmarks
+        </a>
+        <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-surface hover:bg-muted text-white font-semibold border border-borderc transition cursor-pointer focus-ring min-h-[44px]">
+          Browse 8 Repositories
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+      <div class="card-surface accent-glow rounded-xl p-5 transition duration-200">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+          <span>LSORT VS RUST</span>
+          <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+        </div>
+        <div class="mt-2 font-mono text-3xl font-bold text-accent">3.3x</div>
+        <p class="mt-1 text-xs text-slate-300">64.58 ms vs 213.25 ms (10M uint32)</p>
+      </div>
+
+      <div class="card-surface rounded-xl p-5 transition duration-200">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+          <span>LCSV VS RUST / PY</span>
+          <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+        </div>
+        <div class="mt-2 font-mono text-3xl font-bold text-white">50.6 ms</div>
+        <p class="mt-1 text-xs text-slate-300">2.0x faster than Rust, 23.7x vs Python</p>
+      </div>
+
+      <div class="card-surface rounded-xl p-5 transition duration-200">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+          <span>LHTTP PIPELINED</span>
+          <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"/></svg>
+        </div>
+        <div class="mt-2 font-mono text-3xl font-bold text-white">485,599</div>
+        <p class="mt-1 text-xs text-slate-300">req/sec across 8 COP workers (80x vs Py)</p>
+      </div>
+
+      <div class="card-surface rounded-xl p-5 transition duration-200">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+          <span>LGEMM MATRIX</span>
+          <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/></svg>
+        </div>
+        <div class="mt-2 font-mono text-3xl font-bold text-white">146.2</div>
+        <p class="mt-1 text-xs text-slate-300">GFLOPS float32 (86% of OpenBLAS ASM)</p>
+      </div>
     </div>
   </header>
 
-  <!-- Key Highlights -->
-  <section class="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-    <div class="glass glow rounded-2xl p-5 text-center">
-      <div class="text-3xl font-extrabold text-sky-400">3.3x</div>
-      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">Faster than Rust</div>
-      <div class="text-xs text-slate-500 mt-1">lsort (10M uint32)</div>
-    </div>
-    <div class="glass glow rounded-2xl p-5 text-center">
-      <div class="text-3xl font-extrabold text-emerald-400">23.7x</div>
-      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">Faster than Python</div>
-      <div class="text-xs text-slate-500 mt-1">lcsv (1M rows / 50.6ms)</div>
-    </div>
-    <div class="glass glow rounded-2xl p-5 text-center">
-      <div class="text-3xl font-extrabold text-indigo-400">485k</div>
-      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">HTTP req/sec</div>
-      <div class="text-xs text-slate-500 mt-1">lhttp (8 COP workers)</div>
-    </div>
-    <div class="glass glow rounded-2xl p-5 text-center">
-      <div class="text-3xl font-extrabold text-amber-400">146.2</div>
-      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">GFLOPS (float32)</div>
-      <div class="text-xs text-slate-500 mt-1">lgemm (86% of OpenBLAS)</div>
-    </div>
-  </section>
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 space-y-14 pb-20 flex-1 w-full">
 
-  <!-- Charts Grid -->
-  <main class="max-w-6xl mx-auto px-6 space-y-8 mb-16">
-    <div class="grid md:grid-cols-2 gap-6">
-
-      <!-- Chart 1: lsort -->
-      <div class="glass rounded-2xl p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-bold text-white">1. Sorting 10M Integers (lsort)</h2>
-          <span class="text-xs px-2.5 py-1 rounded bg-sky-500/15 text-sky-300 font-semibold">Higher = Better</span>
+    <!-- Charts Section -->
+    <section id="charts">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Direct Benchmark Comparisons</h2>
+          <p class="text-sm text-slate-400 mt-1">All tests measured on the same 8-core Windows machine with <code class="font-mono text-slate-200">-O3 -march=native</code>.</p>
         </div>
-        <p class="text-xs text-slate-400 mb-4">Throughput in Million integers/sec (10,000,000 uint32)</p>
-        <canvas id="chartSort" height="170"></canvas>
+        <div class="flex items-center gap-4 text-xs font-mono">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#22C55E]"></span> LisaacΩ</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#FB923C]"></span> Rust 1.99</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#A78BFA]"></span> NumPy</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#64748B]"></span> Python / Native</span>
+        </div>
       </div>
 
-      <!-- Chart 2: lcsv -->
-      <div class="glass rounded-2xl p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-bold text-white">2. CSV 1M Rows / 32.3 MB (lcsv)</h2>
-          <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Lower = Better</span>
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Chart 1 -->
+        <div class="card-surface rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-base font-bold text-white">1. Sorting 10M uint32 Integers (lsort)</h3>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-accent/15 text-accent">Higher = Better</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Throughput in Million integers/sec (verified sorted)</p>
+          <canvas id="chartSort" height="175"></canvas>
         </div>
-        <p class="text-xs text-slate-400 mb-4">Execution time in milliseconds (parse + sum column)</p>
-        <canvas id="chartCsv" height="170"></canvas>
+
+        <!-- Chart 2 -->
+        <div class="card-surface rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-base font-bold text-white">2. CSV 1,000,000 Rows / 32.3 MB (lcsv)</h3>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Lower = Better</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Execution time in ms (parallel parse + float64 sum)</p>
+          <canvas id="chartCsv" height="175"></canvas>
+        </div>
+
+        <!-- Chart 3 -->
+        <div class="card-surface rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-base font-bold text-white">3. 20 MB JSON Parsing (ljson)</h3>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Lower = Better</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Execution time in ms (200,000 objects, AVX2 32B/cycle)</p>
+          <canvas id="chartJson" height="175"></canvas>
+        </div>
+
+        <!-- Chart 4 -->
+        <div class="card-surface rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-base font-bold text-white">4. 1080p Raytracing & Text Search</h3>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Lower = Better</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">lray 1920x1080 (ms) & lgrep full-repo search (ms)</p>
+          <canvas id="chartRayGrep" height="175"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- COP Code Section -->
+    <section id="cop-code" class="card-surface rounded-2xl p-6 sm:p-8 grid lg:grid-cols-2 gap-8 items-center">
+      <div>
+        <span class="font-mono text-xs uppercase tracking-wider text-accent font-semibold">Why LisaacΩ Wins</span>
+        <h2 class="text-2xl font-bold text-white mt-2">Lock-Free Active Objects (<code class="font-mono text-accent">-cop</code>)</h2>
+        <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+          In LisaacΩ, prefixing a prototype name with <code class="font-mono text-white">-</code> turns every clone into an isolated active universe with its own OS thread and FIFO message queue.
+        </p>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-300">
+          <li class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-accent shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>No manual mutexes, no condition variables, no data races.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-accent shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Compiles to ANSI C with <code class="font-mono text-slate-100">-hyper_boost</code> (<code class="font-mono text-slate-100">-O3</code>) & native AVX2/FMA.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="bg-[#0F172A] border border-slate-800 rounded-xl p-4 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed">
+        <div class="text-slate-500 mb-2">// Active object worker in LisaacΩ (-cop)</div>
+        <div><span class="text-sky-400">Header</span></div>
+        <div class="pl-4"><span class="text-accent">- name</span> := Sort_worker</div>
+        <div class="mt-2"><span class="text-sky-400">Public</span></div>
+        <div class="pl-4"><span class="text-accent">- new</span>:Self &lt;- clone</div>
+        <div class="pl-4 mt-1"><span class="text-accent">- sort_bucket</span> (off, cnt:Int) dst d:Pointer reply r:Sort_reducer &lt;-</div>
+        <div class="pl-4 text-slate-300">( lsort_radix_bucket(d, off, cnt)</div>
+        <div class="pl-6 text-slate-300">r.done  <span class="text-slate-500">// Asynchronous message, zero locks</span></div>
+        <div class="pl-4 text-slate-300">)</div>
+      </div>
+    </section>
+
+    <!-- All 8 Repositories with Filter -->
+    <section id="projects">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h2 class="text-2xl font-bold text-white">All 8 Open-Source Repositories</h2>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+          <button onclick="filterCards('all', this)" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-accent text-slate-950 cursor-pointer focus-ring transition">All (8)</button>
+          <button onclick="filterCards('cop', this)" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface text-slate-300 border border-borderc hover:border-accent cursor-pointer focus-ring transition">COP Parallel (-cop)</button>
+          <button onclick="filterCards('simd', this)" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface text-slate-300 border border-borderc hover:border-accent cursor-pointer focus-ring transition">SIMD / AVX2</button>
+          <button onclick="filterCards('net', this)" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface text-slate-300 border border-borderc hover:border-accent cursor-pointer focus-ring transition">Networking</button>
+        </div>
       </div>
 
-      <!-- Chart 3: ljson -->
-      <div class="glass rounded-2xl p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-bold text-white">3. 20 MB JSON Parsing (ljson)</h2>
-          <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Lower = Better</span>
-        </div>
-        <p class="text-xs text-slate-400 mb-4">Execution time in milliseconds (200,000 objects, AVX2)</p>
-        <canvas id="chartJson" height="170"></canvas>
-      </div>
-
-      <!-- Chart 4: lhttp & lkv -->
-      <div class="glass rounded-2xl p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-bold text-white">4. Network Throughput (lhttp & lkv)</h2>
-          <span class="text-xs px-2.5 py-1 rounded bg-sky-500/15 text-sky-300 font-semibold">Higher = Better</span>
-        </div>
-        <p class="text-xs text-slate-400 mb-4">Operations / Requests per second on Windows localhost</p>
-        <canvas id="chartNet" height="170"></canvas>
-      </div>
-
-    </div>
-
-    <!-- All 8 Projects Cards -->
-    <section id="projects" class="pt-4">
-      <h2 class="text-2xl font-bold text-white mb-6">All 8 Open-Source Benchmark Repositories</h2>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-        <a href="https://github.com/je-tu-il/lsort-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
-          <div class="text-sky-400 font-bold text-base">lsort</div>
-          <div class="text-xs text-slate-400 mt-1">Parallel O(N) Radix Sort (-cop)</div>
-          <div class="mt-3 text-sm font-semibold text-white">64.58 ms <span class="text-emerald-400 text-xs">(3.3x vs Rust)</span></div>
+      <div id="cardsGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="https://github.com/je-tu-il/lsort-lisaac" target="_blank" rel="noopener" data-tags="cop" class="project-card card-surface rounded-xl p-5 transition duration-200 cursor-pointer focus-ring block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-white">lsort</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-accent/15 text-accent">3.3x vs Rust</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">Parallel O(N) 3-pass Radix Sort on 10M uint32.</p>
+          <div class="mt-4 font-mono text-sm font-semibold text-accent">64.58 ms <span class="text-slate-400 text-xs font-normal">(154.9 M/s)</span></div>
         </a>
 
-        <a href="https://github.com/je-tu-il/lcsv-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
-          <div class="text-sky-400 font-bold text-base">lcsv</div>
-          <div class="text-xs text-slate-400 mt-1">Parallel CSV Aggregator (-cop)</div>
-          <div class="mt-3 text-sm font-semibold text-white">50.6 ms <span class="text-emerald-400 text-xs">(2x vs Rust)</span></div>
+        <a href="https://github.com/je-tu-il/lcsv-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="project-card card-surface rounded-xl p-5 transition duration-200 cursor-pointer focus-ring block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-white">lcsv</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-accent/15 text-accent">2.0x vs Rust</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">Parallel CSV parser & column aggregator (1M rows).</p>
+          <div class="mt-4 font-mono text-sm font-semibold text-accent">50.6 ms <span class="text-slate-400 text-xs font-normal">(23.7x vs Py)</span></div>
         </a>
 
-        <a href="https://github.com/je-tu-il/ljson-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
-          <div class="text-sky-400 font-bold text-base">ljson</div>
-          <div class="text-xs text-slate-400 mt-1">AVX2 SIMD JSON Parser</div>
-          <div class="mt-3 text-sm font-semibold text-white">48.5 ms <span class="text-sky-300 text-xs">(On par w/ Rust)</span></div>
+        <a href="https://github.com/je-tu-il/ljson-lisaac" target="_blank" rel="noopener" data-tags="simd" class="project-card card-surface rounded-xl p-5 transition duration-200 cursor-pointer focus-ring block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-white">ljson</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">On par w/ Rust</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">AVX2 SIMD JSON parser (20 MB, 200k objects).</p>
+          <div class="mt-4 font-mono text-sm font-semibold text-white">48.5 ms <span class="text-slate-400 text-xs font-normal">(13.6x vs Py)</span></div>
         </a>
 
-        <a href="https://github.com/je-tu-il/lray-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
-          <div class="text-sky-400 font-bold text-base">lray</div>
-          <div class="text-xs text-slate-400 mt-1">1080p Parallel Raytracer (-cop)</div>
-          <div class="mt-3 text-sm font-semibold text-white">56.9 ms <span class="text-sky-300 text-xs">(36.4M px/s)</span></div>
+        <a href="https://github.com/je-tu-il/lray-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="project-card card-surface rounded-xl p-5 transition duration-200 cursor-pointer focus-ring block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-white">lray</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">36.4M px/s</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">1920x1080 Full HD parallel 3D raytracer.</p>
+          <div class="mt-4 font-mono text-sm font-semibold text-white">56.9 ms <span class="text-slate-400 text-xs font-normal">(incl. 6.2MB I/O)</span></div>
         </a>
 
-        <a href="https://github.com/je-tu-il/lgemm-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
-          <div class="text-sky-400 font-bold text-base">lgemm</div>
-          <div class="text-xs text-slate-400 mt-1">AVX2+FMA Matrix Engine (-cop)</div>
-          <div class="mt-3 text-sm font-semibold text-white">146.2 GFLOPS <span class="text-amber-300 text-xs">(86% OpenBLAS)</span></div>
+        <a href="https://github.com/je-tu-il/lgemm-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="project-card card-surface rounded-xl p-5 transition duration-200 cursor-pointer focus-ring block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-white">lgemm</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">86% OpenBLAS</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">L1-packed 6x16 AVX2+FMA SGEMM (1024x1024).</p>
+          <div class="mt-4 font-mono text-sm font-semibold text-white">146.2 GFLOPS <span class="text-slate-400 text-xs font-normal">(14.7 ms)</span></div>
         </a>
 
-        <a href="https://github.com/je-tu-il/lhttp-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
-          <div class="text-sky-400 font-bold text-base">lhttp</div>
-          <div class="text-xs text-slate-400 mt-1">Parallel HTTP/1.1 Server (-cop)</div>
-          <div class="mt-3 text-sm font-semibold text-white">485,599 req/s <span class="text-emerald-400 text-xs">(80x vs Python)</span></div>
+        <a href="https://github.com/je-tu-il/lhttp-lisaac" target="_blank" rel="noopener" data-tags="cop net" class="project-card card-surface rounded-xl p-5 transition duration-200 cursor-pointer focus-ring block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-white">lhttp</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-accent/15 text-accent">80x vs Python</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">HTTP/1.1 Keep-Alive + Pipelined server (8 workers).</p>
+          <div class="mt-4 font-mono text-sm font-semibold text-accent">485,599 req/s</div>
         </a>
 
-        <a href="https://github.com/je-tu-il/lgrep-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
-          <div class="text-sky-400 font-bold text-base">lgrep</div>
-          <div class="text-xs text-slate-400 mt-1">Parallel Text Search (-cop)</div>
-          <div class="mt-3 text-sm font-semibold text-white">229.2 ms <span class="text-emerald-400 text-xs">(5.5x vs findstr)</span></div>
+        <a href="https://github.com/je-tu-il/lgrep-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="project-card card-surface rounded-xl p-5 transition duration-200 cursor-pointer focus-ring block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-white">lgrep</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-accent/15 text-accent">5.5x vs findstr</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">Parallel text search (Win32 I/O + SIMD memchr).</p>
+          <div class="mt-4 font-mono text-sm font-semibold text-accent">229.2 ms <span class="text-slate-400 text-xs font-normal">(full repo)</span></div>
         </a>
 
-        <a href="https://github.com/je-tu-il/lkv-lisaac" target="_blank" class="glass rounded-xl p-5 hover:border-sky-400/60 transition block">
-          <div class="text-sky-400 font-bold text-base">lkv</div>
-          <div class="text-xs text-slate-400 mt-1">In-Memory KV Store (FNV-1a)</div>
-          <div class="mt-3 text-sm font-semibold text-white">945,600 ops/s <span class="text-emerald-400 text-xs">(1.65x vs Python)</span></div>
+        <a href="https://github.com/je-tu-il/lkv-lisaac" target="_blank" rel="noopener" data-tags="net" class="project-card card-surface rounded-xl p-5 transition duration-200 cursor-pointer focus-ring block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-white">lkv</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-accent/15 text-accent">1.65x vs Python</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">Redis-style in-memory KV store (FNV-1a + select).</p>
+          <div class="mt-4 font-mono text-sm font-semibold text-accent">945,600 ops/s</div>
         </a>
-
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-    Built with LisaacΩ (`-cop -hyper_boost -cc_option "-march=native"`) • Reproducible benchmarks on 8-core Windows
+  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-400 font-mono">
+    LisaacΩ Benchmarks • Built with -cop -hyper_boost -march=native
   </footer>
 
   <script>
-    Chart.defaults.color = '#94a3b8';
-    Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
-    const LISAAC_COLOR = '#38bdf8';
-    const RUST_COLOR = '#fb923c';
-    const NUMPY_COLOR = '#a78bfa';
-    const PY_COLOR = '#475569';
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.borderColor = 'rgba(71, 85, 105, 0.25)';
+    Chart.defaults.font.family = '"JetBrains Mono", monospace';
+    Chart.defaults.font.size = 11;
+
+    const C_LISAAC = '#22C55E';
+    const C_RUST = '#FB923C';
+    const C_NUMPY = '#A78BFA';
+    const C_OTHER = '#64748B';
 
     new Chart(document.getElementById('chartSort'), {
       type: 'bar',
       data: {
-        labels: ['LisaacΩ lsort (-cop)', 'NumPy np.sort', 'Rust 1.99 sort_unstable', 'Python sorted()'],
+        labels: ['LisaacΩ lsort', 'NumPy np.sort', 'Rust 1.99 sort', 'Python sorted()'],
         datasets: [{
           label: 'M integers/sec',
           data: [154.9, 100.3, 46.9, 1.3],
-          backgroundColor: [LISAAC_COLOR, NUMPY_COLOR, RUST_COLOR, PY_COLOR],
+          backgroundColor: [C_LISAAC, C_NUMPY, C_RUST, C_OTHER],
           borderRadius: 6
         }]
       },
@@ -194,11 +339,11 @@
     new Chart(document.getElementById('chartCsv'), {
       type: 'bar',
       data: {
-        labels: ['LisaacΩ lcsv (-cop)', 'Rust 1.99 std (-O3)', 'Python csv.reader (C)'],
+        labels: ['LisaacΩ lcsv', 'Rust 1.99 std', 'Python csv.reader'],
         datasets: [{
           label: 'Time (ms)',
           data: [50.6, 101.5, 1200.2],
-          backgroundColor: [LISAAC_COLOR, RUST_COLOR, PY_COLOR],
+          backgroundColor: [C_LISAAC, C_RUST, C_OTHER],
           borderRadius: 6
         }]
       },
@@ -208,30 +353,41 @@
     new Chart(document.getElementById('chartJson'), {
       type: 'bar',
       data: {
-        labels: ['Rust 1.99 (-O3)', 'LisaacΩ ljson (AVX2)', 'Python json.load (C)'],
+        labels: ['Rust 1.99 (-O3)', 'LisaacΩ ljson', 'Python json.load'],
         datasets: [{
           label: 'Time (ms)',
           data: [48.2, 48.5, 661.8],
-          backgroundColor: [RUST_COLOR, LISAAC_COLOR, PY_COLOR],
+          backgroundColor: [C_RUST, C_LISAAC, C_OTHER],
           borderRadius: 6
         }]
       },
       options: { indexAxis: 'y', plugins: { legend: { display: false } } }
     });
 
-    new Chart(document.getElementById('chartNet'), {
+    new Chart(document.getElementById('chartRayGrep'), {
       type: 'bar',
       data: {
-        labels: ['LisaacΩ lkv (ops/s)', 'Python KV (ops/s)', 'LisaacΩ lhttp Pipelined', 'Python HTTP'],
+        labels: ['Rust 1.99 lray', 'LisaacΩ lray', 'LisaacΩ lgrep', 'Windows findstr'],
         datasets: [{
-          label: 'Throughput / sec',
-          data: [945600, 573796, 485599, 6081],
-          backgroundColor: [LISAAC_COLOR, PY_COLOR, '#34d399', PY_COLOR],
+          label: 'Time (ms)',
+          data: [53.4, 56.9, 229.2, 1272.1],
+          backgroundColor: [C_RUST, C_LISAAC, C_LISAAC, C_OTHER],
           borderRadius: 6
         }]
       },
       options: { indexAxis: 'y', plugins: { legend: { display: false } } }
     });
+
+    function filterCards(tag, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.className = 'filter-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface text-slate-300 border border-borderc hover:border-accent cursor-pointer focus-ring transition';
+      });
+      btn.className = 'filter-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-accent text-slate-950 cursor-pointer focus-ring transition';
+      document.querySelectorAll('.project-card').forEach(card => {
+        const tags = card.getAttribute('data-tags') || '';
+        card.style.display = (tag === 'all' || tags.includes(tag)) ? 'block' : 'none';
+      });
+    }
   </script>
 </body>
 </html>
