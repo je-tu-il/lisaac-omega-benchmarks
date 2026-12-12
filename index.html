@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f6efe3" />
-  <title>LisaacΩ — Cahier de Benchmarks</title>
+  <title>Lisaac Ω contre Rust — comparatif honnête</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -156,30 +156,25 @@
   <main>
     <section class="frame hero-layout">
       <div class="hero-copy">
-        <p class="edition"><span class="ink-dot"></span>Édition 2026 · 8 cœurs · -cop -hyper_boost -march=native</p>
-        <h1>Lisaac Ω<br />en <em>chiffres.</em></h1>
+        <p class="edition"><span class="ink-dot"></span>Édition corrigée · décembre 2026 · mêmes algorithmes des deux côtés</p>
+        <h1>Lisaac Ω<br />contre Rust, <em>honnêtement.</em></h1>
         <p class="hero-desc">
-          Huit programmes complets écrits en LisaacΩ et mesurés sur la même machine face à Rust 1.99 (-O3, target-cpu=native), NumPy/OpenBLAS et Python.
+          26 mesures, même algorithme, même nombre de threads et même SIMD des deux côtés, sorties vérifiées identiques.
+          Sur un cœur, c'est presque une égalité ; Lisaac gagne sur le SIMD, le polymorphisme et la taille des binaires, Rust sur le multicœur.
         </p>
         <div class="hero-actions">
-          <a href="#charts" class="button button-ink">
-            <span>Voir les graphiques</span>
+          <a href="#projects" class="button button-ink">
+            <span>Tous les résultats</span>
             <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7l7 7-7 7"/></svg>
           </a>
-          <a href="#projects" class="button">Les 14 dépôts</a>
+          <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" class="button" target="_blank" rel="noopener">Code et données</a>
         </div>
       </div>
 
-      <aside class="issue" aria-label="14 benchmarks face à Rust, NumPy et Python">
-        <div class="issue-top edition">
-          <span>N° 01 — 14</span>
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10m0 0V7m0 10H7"/></svg>
-        </div>
-        <div class="issue-number" aria-hidden="true">14</div>
-        <div class="issue-bottom">
-          <span>programmes</span>
-          <span>vs Rust · NumPy · Python</span>
-        </div>
+      <aside class="issue" aria-label="Bilan">
+        <div class="issue-top edition"><span>Lisaac · égalité · Rust</span></div>
+        <div class="issue-number" aria-hidden="true" style="font-size:clamp(3.2rem,7vw,5.6rem)">8·8·10</div>
+        <div class="issue-bottom"><span>victoires · égalités · défaites</span><span>(Rust 8 threads inclus)</span></div>
       </aside>
     </section>
 
@@ -187,85 +182,69 @@
     <div class="frame">
       <nav class="sections" aria-label="Navigation des sections">
         <button aria-current="page" onclick="scrollToSec('kpis', this)">Chiffres clés</button>
-        <button onclick="scrollToSec('charts', this)">Graphiques comparatifs</button>
+        <button onclick="scrollToSec('charts', this)">Graphiques</button>
         <button onclick="scrollToSec('cop-code', this)">Modèle -cop</button>
         <button onclick="scrollToSec('playground', this)">Tester en local</button>
-        <button onclick="scrollToSec('projects', this)">Les 14 dépôts</button>
+        <button onclick="scrollToSec('projects', this)">Tous les résultats</button>
       </nav>
     </div>
 
     <!-- KPI Strip -->
     <section id="kpis" class="frame kpi-grid">
       <div class="kpi-cell">
-        <div class="edition"><span class="ink-dot"></span>lllama vs Rust</div>
-        <div class="kpi-val">301,8</div>
-        <div class="kpi-label">tokens/s sur Llama2-15M CPU (5,2x vs Rust)</div>
+        <div class="edition"><span class="ink-dot"></span>shapes (polymorphisme)</div>
+        <div class="kpi-val">1,15×</div>
+        <div class="kpi-label">Lisaac plus rapide que Rust Box&lt;dyn&gt; (égalité contre un enum)</div>
       </div>
       <div class="kpi-cell">
-        <div class="edition"><span class="ink-dot"></span>lsort vs Rust</div>
-        <div class="kpi-val">3,3x</div>
-        <div class="kpi-label">64,58 ms contre 213,25 ms sur 10M uint32</div>
+        <div class="edition"><span class="ink-dot"></span>nbody (SIMD flottant)</div>
+        <div class="kpi-val">1,16×</div>
+        <div class="kpi-label">Lisaac pur plus rapide, même code AVX des deux côtés</div>
       </div>
       <div class="kpi-cell">
-        <div class="edition"><span class="ink-dot"></span>lcsv vs Rust & Py</div>
-        <div class="kpi-val">50,6 ms</div>
-        <div class="kpi-label">1M de lignes (32,3 Mo) · 2x vs Rust · 23,7x vs Python</div>
+        <div class="edition"><span class="ink-dot"></span>Taille du binaire</div>
+        <div class="kpi-val">61 Ko</div>
+        <div class="kpi-label">« Hello world » Lisaac contre 357 Ko en Rust</div>
       </div>
       <div class="kpi-cell">
-        <div class="edition"><span class="ink-dot"></span>lhttp pipelined</div>
-        <div class="kpi-val">485 599</div>
-        <div class="kpi-label">requêtes/seconde sur 8 workers -cop (80x vs Python)</div>
+        <div class="edition"><span class="ink-dot"></span>lsort / lllama</div>
+        <div class="kpi-val">égalité</div>
+        <div class="kpi-label">au lieu des « 3,3× » et « 5,2× » annoncés avant</div>
       </div>
       <div class="kpi-cell">
-        <div class="edition"><span class="ink-dot"></span>lgemm float32</div>
-        <div class="kpi-val">146,2</div>
-        <div class="kpi-label">GFLOPS (86 % d'OpenBLAS assembleur)</div>
+        <div class="edition"><span class="ink-dot"></span>Multicœur</div>
+        <div class="kpi-val">4,3×</div>
+        <div class="kpi-label">Rust plus rapide : Parallel de Lisaac est séquentiel</div>
       </div>
     </section>
 
     <!-- Charts Section -->
     <section id="charts" class="frame section-block">
       <div class="section-head">
-        <h2>Comparatifs directs</h2>
+        <h2>Vitesse de Lisaac par rapport à Rust</h2>
         <div class="legend">
-          <span class="legend-item"><span class="swatch" style="background:#a62e21"></span> LisaacΩ</span>
-          <span class="legend-item"><span class="swatch" style="background:#d9822b"></span> Rust 1.99 (-O3 native)</span>
-          <span class="legend-item"><span class="swatch" style="background:#62594e"></span> NumPy</span>
-          <span class="legend-item"><span class="swatch" style="background:#ab9b86"></span> Python / Windows</span>
+          <span class="legend-item"><span class="swatch" style="background:#a62e21"></span> Lisaac plus rapide</span>
+          <span class="legend-item"><span class="swatch" style="background:#ab9b86"></span> Égalité (±10 %)</span>
+          <span class="legend-item"><span class="swatch" style="background:#d9822b"></span> Rust plus rapide</span>
         </div>
       </div>
-
+      <p style="color:var(--muted);margin:0 0 18px;">Chaque barre = temps Rust ÷ temps Lisaac (médiane de 10 exécutions alternées). Au-dessus de 1 : Lisaac gagne ; en dessous : Rust gagne.</p>
       <div class="charts-grid">
         <div class="paper-card">
-          <div class="paper-card-head">
-            <h3>1. Tri de 10M d'entiers (lsort)</h3>
-            <span class="tag">Plus haut = meilleur</span>
-          </div>
-          <canvas id="chartSort" height="175"></canvas>
+          <div class="paper-card-head"><h3>A. Langage pur, 1 thread des deux côtés</h3><span class="tag">&gt; 1 = Lisaac</span></div>
+          <canvas id="chart_lang_1t" height="190"></canvas>
         </div>
-
         <div class="paper-card">
-          <div class="paper-card-head">
-            <h3>2. CSV 1M lignes / 32,3 Mo (lcsv)</h3>
-            <span class="tag">Plus bas = meilleur</span>
-          </div>
-          <canvas id="chartCsv" height="175"></canvas>
+          <div class="paper-card-head"><h3>B. Pistes favorables à Lisaac (Lisaac pur vs Rust idiomatique)</h3><span class="tag">&gt; 1 = Lisaac</span></div>
+          <canvas id="chart_wins" height="190"></canvas>
         </div>
-
         <div class="paper-card">
-          <div class="paper-card-head">
-            <h3>3. JSON 20 Mo en AVX2 (ljson)</h3>
-            <span class="tag">Plus bas = meilleur</span>
-          </div>
-          <canvas id="chartJson" height="175"></canvas>
+          <div class="paper-card-head"><h3>C. Projets vitrine (noyaux en C inline) vs ports Rust identiques</h3><span class="tag">&gt; 1 = Lisaac</span></div>
+          <canvas id="chart_projects" height="190"></canvas>
         </div>
-
         <div class="paper-card">
-          <div class="paper-card-head">
-            <h3>4. Inférence LLM Llama2-15M (lllama)</h3>
-            <span class="tag">Plus haut = meilleur</span>
-          </div>
-          <canvas id="chartLlm" height="175"></canvas>
+          <div class="paper-card-head"><h3>D. Multicœur : Lisaac séquentiel vs Rust 8 threads</h3><span class="tag">&gt; 1 = Lisaac</span></div>
+          <canvas id="chart_lang_mt" height="190"></canvas>
         </div>
       </div>
     </section>
@@ -297,25 +276,14 @@
 
     <!-- Interactive Quickstart / Playground -->
     <section id="playground" class="frame section-block">
-      <div class="section-head">
-        <h2>Reproduire en 1 commande</h2>
-        <div class="filter-bar" role="group" aria-label="Choisir un projet">
-          <button class="filter-btn" aria-pressed="true" onclick="selectSnippet('lsort', this)">lsort</button>
-          <button class="filter-btn" aria-pressed="false" onclick="selectSnippet('lllama', this)">lllama</button>
-          <button class="filter-btn" aria-pressed="false" onclick="selectSnippet('lparticles', this)">lparticles</button>
-          <button class="filter-btn" aria-pressed="false" onclick="selectSnippet('lhash', this)">lhash</button>
-        </div>
-      </div>
+      <div class="section-head"><h2>Reproduire</h2></div>
       <div class="paper-card" style="padding:0;overflow:hidden;">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--soft-rule);background:var(--paper);">
-          <span id="snipTitle" class="edition" style="color:var(--red-dark);">lsort · Tri Radix parallèle 10M uint32</span>
-          <button onclick="copyCmd()" class="button" style="min-height:34px;padding:4px 12px;font-size:.8rem;">Copier la commande</button>
-        </div>
-        <pre id="snipCmd" class="code-sheet" style="margin:0;border:0;"><code>git clone https://github.com/je-tu-il/lsort-lisaac.git
-.\bin\lisaac.exe lsort.li -cop -hyper_boost -cc_option "-march=native" -q
-.\lsort.exe 10000000</code></pre>
-        <div id="snipOut" style="padding:14px 20px;font:400 .84rem/1.5 var(--mono);color:var(--muted);border-top:1px solid var(--soft-rule);">
-          Sortie mesurée : lsort (10000000 uint32, 8 COP workers + Radix Sort): 64.58 ms (154.9 M items/s) | verified=OK
+        <pre class="code-sheet" style="margin:0;border:0;"><code>git clone https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark.git
+cd lisaac-vs-rust-honest-benchmark
+cd shootout\rust; cargo build --release; cd ..\..
+python bench.py 10</code></pre>
+        <div style="padding:14px 20px;font:400 .84rem/1.5 var(--mono);color:var(--muted);border-top:1px solid var(--soft-rule);">
+          Machine : Intel i5-8350U (4C/8T), Windows 11 · Lisaac Ω 0.7 + GCC 16.2 · rustc 1.99 (LTO, target-cpu=native)
         </div>
       </div>
     </section>
@@ -323,128 +291,205 @@
     <!-- All 8 Repositories -->
     <section id="projects" class="frame section-block" style="border-bottom:0;">
       <div class="section-head">
-        <h2>Les 14 dépôts open-source</h2>
-        <div class="filter-bar" role="group" aria-label="Filtrer les projets">
-          <button class="filter-btn" aria-pressed="true" onclick="filterCards('all', this)">Tous (14)</button>
-          <button class="filter-btn" aria-pressed="false" onclick="filterCards('cop', this)">Parallèle (-cop)</button>
-          <button class="filter-btn" aria-pressed="false" onclick="filterCards('simd', this)">SIMD / AVX2</button>
-          <button class="filter-btn" aria-pressed="false" onclick="filterCards('net', this)">Réseau</button>
+        <h2>Les 26 mesures</h2>
+        <div class="filter-bar" role="group" aria-label="Filtrer">
+          <button class="filter-btn" aria-pressed="true" onclick="filterCards('all', this)">Tous (26)</button>
+          <button class="filter-btn" aria-pressed="false" onclick="filterCards('lisaac', this)">Lisaac gagne</button>
+          <button class="filter-btn" aria-pressed="false" onclick="filterCards('tie', this)">Égalité</button>
+          <button class="filter-btn" aria-pressed="false" onclick="filterCards('rust', this)">Rust gagne</button>
         </div>
       </div>
-
       <div class="repo-grid">
-        <a href="https://github.com/je-tu-il/lboy-lisaac" target="_blank" rel="noopener" data-tags="all" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all lisaac lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lboy</span><span class="tag">594x temps réel</span></div>
-            <p class="repo-desc">Émulateur GameBoy (LR35902) headless sur 100 000 frames.</p>
+            <div class="repo-top"><span class="repo-name">nbody</span><span class="tag" style="color:#a62e21;border-color:#a62e21">Lisaac 1,16× plus rapide</span></div>
+            <p class="repo-desc">Simulation gravitationnelle de 5 corps, SIMD AVX (Real64x4). <em></em></p>
           </div>
-          <div class="repo-stat">35 485 FPS · 2,82 s</div>
+          <div class="repo-stat">A · Lisaac 1 515 ms · Rust 1 759 ms</div>
         </a>
-        <a href="https://github.com/je-tu-il/lhash-lisaac" target="_blank" rel="noopener" data-tags="cop" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all tie lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lhash</span><span class="tag">17,48 Go/s</span></div>
-            <p class="repo-desc">Hacheur parallèle 64-bit sur 8 workers (58 Mo en 3,24 ms).</p>
+            <div class="repo-top"><span class="repo-name">spectral-norm</span><span class="tag" style="color:#62594e;border-color:#62594e">Égalité (±10 %)</span></div>
+            <p class="repo-desc">Norme spectrale d'une matrice infinie, SIMD. <em></em></p>
           </div>
-          <div class="repo-stat">3,24 ms · 17,48 Go/s</div>
+          <div class="repo-stat">A · Lisaac 690 ms · Rust 696 ms</div>
         </a>
-        <a href="https://github.com/je-tu-il/lzip-lisaac" target="_blank" rel="noopener" data-tags="cop" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all lisaac lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lzip</span><span class="tag">9x vs Python</span></div>
-            <p class="repo-desc">Compresseur LZ4 parallèle sur 8 workers (32,3 Mo → 11,4 Mo).</p>
+            <div class="repo-top"><span class="repo-name">fannkuch-redux</span><span class="tag" style="color:#a62e21;border-color:#a62e21">Lisaac 1,14× plus rapide</span></div>
+            <p class="repo-desc">Permutations et retournements, SIMD 16 octets (Uint8x16). <em></em></p>
           </div>
-          <div class="repo-stat">68,13 ms · 474,4 Mo/s</div>
+          <div class="repo-stat">A · Lisaac 626 ms · Rust 712 ms</div>
         </a>
-        <a href="https://github.com/je-tu-il/lparticles-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all tie lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lparticles</span><span class="tag">33,2x vs NumPy</span></div>
-            <p class="repo-desc">Physique temps réel de 100 000 particules (600 frames, AVX2).</p>
+            <div class="repo-top"><span class="repo-name">binary-trees</span><span class="tag" style="color:#62594e;border-color:#62594e">Égalité (±10 %)</span></div>
+            <p class="repo-desc">Allocation et parcours d'arbres binaires (pool). <em>Même vitesse, mais Lisaac consomme 2× plus de mémoire.</em></p>
           </div>
-          <div class="repo-stat">29 532 FPS · 0,034 ms/frame</div>
+          <div class="repo-stat">A · Lisaac 3 019 ms · Rust 2 929 ms</div>
         </a>
-        <a href="https://github.com/je-tu-il/lminify-lisaac" target="_blank" rel="noopener" data-tags="cop" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all tie lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lminify</span><span class="tag">51,3x vs Python</span></div>
-            <p class="repo-desc">Minifier JS/TS parallèle sur 8 workers (17,6 Mo / 100 fichiers).</p>
+            <div class="repo-top"><span class="repo-name">mandelbrot</span><span class="tag" style="color:#62594e;border-color:#62594e">Égalité (±10 %)</span></div>
+            <p class="repo-desc">Ensemble de Mandelbrot 16000², SIMD. <em></em></p>
           </div>
-          <div class="repo-stat">28,82 ms · 582,3 Mo/s</div>
+          <div class="repo-stat">A · Lisaac 3 425 ms · Rust 3 260 ms</div>
         </a>
-        <a href="https://github.com/je-tu-il/lllama-lisaac" target="_blank" rel="noopener" data-tags="simd" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lllama</span><span class="tag">5,2x vs Rust</span></div>
-            <p class="repo-desc">Moteur d'inférence LLM Llama2 sur CPU (AVX2+FMA, stories15M).</p>
+            <div class="repo-top"><span class="repo-name">fasta</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 1,41× plus rapide</span></div>
+            <p class="repo-desc">Génération de 250 Mo de séquences ADN vers stdout. <em>Stdout de Lisaac en mode texte sous Windows (\n → \r\n).</em></p>
           </div>
-          <div class="repo-stat">301,8 tok/s · 662,6 ms</div>
+          <div class="repo-stat">A · Lisaac 1 032 ms · Rust 731 ms</div>
         </a>
-        <a href="https://github.com/je-tu-il/lsort-lisaac" target="_blank" rel="noopener" data-tags="cop" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all tie lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lsort</span><span class="tag">3,3x vs Rust</span></div>
-            <p class="repo-desc">Tri Radix parallèle O(N) sur 10 millions d'entiers 32-bit.</p>
+            <div class="repo-top"><span class="repo-name">k-nucleotide</span><span class="tag" style="color:#62594e;border-color:#62594e">Égalité (±10 %)</span></div>
+            <p class="repo-desc">Comptage de k-mers dans une table de hachage. <em></em></p>
           </div>
-          <div class="repo-stat">64,58 ms · 154,9 M/s</div>
+          <div class="repo-stat">A · Lisaac 1 193 ms · Rust 1 112 ms</div>
         </a>
-
-        <a href="https://github.com/je-tu-il/lcsv-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lcsv</span><span class="tag">2x vs Rust</span></div>
-            <p class="repo-desc">Parseur et agrégateur CSV parallèle (1M lignes, 32,3 Mo).</p>
+            <div class="repo-top"><span class="repo-name">reverse-complement</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 1,56× plus rapide</span></div>
+            <p class="repo-desc">Complément inverse de 250 Mo d'ADN. <em>Même cause : stdout en mode texte sous Windows.</em></p>
           </div>
-          <div class="repo-stat">50,6 ms · 23,7x vs Py</div>
+          <div class="repo-stat">A · Lisaac 1 071 ms · Rust 688 ms</div>
         </a>
-
-        <a href="https://github.com/je-tu-il/ljson-lisaac" target="_blank" rel="noopener" data-tags="simd" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all lisaac lang-1t" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">ljson</span><span class="tag">Égal à Rust</span></div>
-            <p class="repo-desc">Parseur JSON vectorisé AVX2 (20 Mo, 200 000 objets).</p>
+            <div class="repo-top"><span class="repo-name">pidigits</span><span class="tag" style="color:#a62e21;border-color:#a62e21">Lisaac 4,69× plus rapide</span></div>
+            <p class="repo-desc">10 000 décimales de π, grands entiers (ℤ vs num-bigint). <em>Victoire de la bibliothèque ℤ (division de grands entiers) sur num-bigint ; GMP ferait mieux.</em></p>
           </div>
-          <div class="repo-stat">48,5 ms · 13,6x vs Py</div>
+          <div class="repo-stat">A · Lisaac 1 961 ms · Rust 9 196 ms</div>
         </a>
-
-        <a href="https://github.com/je-tu-il/lray-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust lang-mt" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lray</span><span class="tag">36,4M px/s</span></div>
-            <p class="repo-desc">Raytracer 3D parallèle Full HD 1920x1080.</p>
+            <div class="repo-top"><span class="repo-name">spectral-norm</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 2,73× plus rapide</span></div>
+            <p class="repo-desc">Norme spectrale d'une matrice infinie, SIMD. <em></em></p>
           </div>
-          <div class="repo-stat">56,9 ms (avec I/O 6,2 Mo)</div>
+          <div class="repo-stat">D · Lisaac 766 ms · Rust 281 ms</div>
         </a>
-
-        <a href="https://github.com/je-tu-il/lgemm-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust lang-mt" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lgemm</span><span class="tag">86% OpenBLAS</span></div>
-            <p class="repo-desc">Multiplication matricielle AVX2+FMA packée L1 (1024x1024).</p>
+            <div class="repo-top"><span class="repo-name">fannkuch-redux</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 4,19× plus rapide</span></div>
+            <p class="repo-desc">Permutations et retournements, SIMD 16 octets (Uint8x16). <em></em></p>
           </div>
-          <div class="repo-stat">146,2 GFLOPS · 14,7 ms</div>
+          <div class="repo-stat">D · Lisaac 653 ms · Rust 156 ms</div>
         </a>
-
-        <a href="https://github.com/je-tu-il/lhttp-lisaac" target="_blank" rel="noopener" data-tags="cop net" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust lang-mt" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lhttp</span><span class="tag">80x vs Python</span></div>
-            <p class="repo-desc">Serveur HTTP/1.1 Keep-Alive & Pipelined sur 8 workers.</p>
+            <div class="repo-top"><span class="repo-name">binary-trees</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 3,67× plus rapide</span></div>
+            <p class="repo-desc">Allocation et parcours d'arbres binaires (pool). <em>Même vitesse, mais Lisaac consomme 2× plus de mémoire.</em></p>
           </div>
-          <div class="repo-stat">485 599 req/s</div>
+          <div class="repo-stat">D · Lisaac 3 472 ms · Rust 947 ms</div>
         </a>
-
-        <a href="https://github.com/je-tu-il/lgrep-lisaac" target="_blank" rel="noopener" data-tags="cop simd" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust lang-mt" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lgrep</span><span class="tag">5,5x vs findstr</span></div>
-            <p class="repo-desc">Recherche texte parallèle (Win32 I/O + SIMD memchr).</p>
+            <div class="repo-top"><span class="repo-name">mandelbrot</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 4,33× plus rapide</span></div>
+            <p class="repo-desc">Ensemble de Mandelbrot 16000², SIMD. <em></em></p>
           </div>
-          <div class="repo-stat">229,2 ms (dépôt complet)</div>
+          <div class="repo-stat">D · Lisaac 5 517 ms · Rust 1 273 ms</div>
         </a>
-
-        <a href="https://github.com/je-tu-il/lkv-lisaac" target="_blank" rel="noopener" data-tags="net" class="repo-card">
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust lang-mt" class="repo-card">
           <div>
-            <div class="repo-top"><span class="repo-name">lkv</span><span class="tag">1,65x vs Py</span></div>
-            <p class="repo-desc">Base clé-valeur en mémoire style Redis (FNV-1a + select).</p>
+            <div class="repo-top"><span class="repo-name">k-nucleotide</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 2,03× plus rapide</span></div>
+            <p class="repo-desc">Comptage de k-mers dans une table de hachage. <em></em></p>
           </div>
-          <div class="repo-stat">945 600 ops/s</div>
+          <div class="repo-stat">D · Lisaac 3 574 ms · Rust 1 759 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust lang-mt" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">reverse-complement</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 2,06× plus rapide</span></div>
+            <p class="repo-desc">Complément inverse de 250 Mo d'ADN. <em>Même cause : stdout en mode texte sous Windows.</em></p>
+          </div>
+          <div class="repo-stat">D · Lisaac 2 483 ms · Rust 1 203 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all tie projects" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">lsort</span><span class="tag" style="color:#62594e;border-color:#62594e">Égalité (±10 %)</span></div>
+            <p class="repo-desc">Tri radix parallèle de 10M d'entiers, 8 threads. <em>Ancienne affirmation : 3,3× (contre un tri mono-thread).</em></p>
+          </div>
+          <div class="repo-stat">C · Lisaac 221 ms · Rust 237 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all tie projects" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">lcsv</span><span class="tag" style="color:#62594e;border-color:#62594e">Égalité (±10 %)</span></div>
+            <p class="repo-desc">Somme d'une colonne d'un CSV de 32 Mo, 8 threads. <em>Ancienne affirmation : 1,4 à 2× plus rapide.</em></p>
+          </div>
+          <div class="repo-stat">C · Lisaac 125 ms · Rust 117 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all lisaac projects" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">ljson</span><span class="tag" style="color:#a62e21;border-color:#a62e21">Lisaac 1,21× plus rapide</span></div>
+            <p class="repo-desc">Validation d'un JSON de 20 Mo, AVX2. <em>Code C inline compilé par GCC contre Rust/LLVM.</em></p>
+          </div>
+          <div class="repo-stat">C · Lisaac 84 ms · Rust 102 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all lisaac projects" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">lray</span><span class="tag" style="color:#a62e21;border-color:#a62e21">Lisaac 1,18× plus rapide</span></div>
+            <p class="repo-desc">Lancer de rayons 1920×1080, 8 threads. <em>Lisaac compilé avec -ffast-math, sans équivalent global en Rust.</em></p>
+          </div>
+          <div class="repo-stat">C · Lisaac 91 ms · Rust 108 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all tie projects" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">lllama</span><span class="tag" style="color:#62594e;border-color:#62594e">Égalité (±10 %)</span></div>
+            <p class="repo-desc">Inférence Llama2-15M sur CPU, 256 tokens. <em>Ancienne affirmation : 5,2× plus rapide que Rust.</em></p>
+          </div>
+          <div class="repo-stat">C · Lisaac 1 879 ms · Rust 2 047 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all lisaac wins" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">shapes-dyn</span><span class="tag" style="color:#a62e21;border-color:#a62e21">Lisaac 1,15× plus rapide</span></div>
+            <p class="repo-desc">1M formes polymorphes × 300 tours — Rust `Box<dyn Trait>`. <em>L'analyse globale de Lisaac supprime la liaison dynamique ; Rust paie un appel virtuel.</em></p>
+          </div>
+          <div class="repo-stat">B · Lisaac 2 260 ms · Rust 2 590 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all tie wins" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">shapes-enum</span><span class="tag" style="color:#62594e;border-color:#62594e">Égalité (±10 %)</span></div>
+            <p class="repo-desc">1M formes polymorphes × 300 tours — Rust `enum` fermé. <em>Avec un enum, Rust rattrape : la victoire ci-dessus est celle du style objet.</em></p>
+          </div>
+          <div class="repo-stat">B · Lisaac 2 258 ms · Rust 2 126 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all lisaac wins" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">alloc</span><span class="tag" style="color:#a62e21;border-color:#a62e21">Lisaac 1,43× plus rapide</span></div>
+            <p class="repo-desc">200 arbres de profondeur 16, nœuds alloués un par un. <em>Lisaac ne rend pas la mémoire pendant le calcul : 406 Mo contre 8 Mo.</em></p>
+          </div>
+          <div class="repo-stat">B · Lisaac 1 571 ms · Rust 2 244 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all lisaac wins" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">mersenne</span><span class="tag" style="color:#a62e21;border-color:#a62e21">Lisaac 1,36× plus rapide</span></div>
+            <p class="repo-desc">Test de Lucas-Lehmer des nombres de Mersenne p ≤ 2300. <em>Avec .free explicite sur les ℤ (sinon 586 Mo et plus lent).</em></p>
+          </div>
+          <div class="repo-stat">B · Lisaac 848 ms · Rust 1 155 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust wins" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">factorial</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 1,35× plus rapide</span></div>
+            <p class="repo-desc">50 000! en grands entiers. <em>Multiplication grand × petit : num-bigint plus rapide.</em></p>
+          </div>
+          <div class="repo-stat">B · Lisaac 276 ms · Rust 205 ms</div>
+        </a>
+        <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark" target="_blank" rel="noopener" data-tags="all rust wins" class="repo-card">
+          <div>
+            <div class="repo-top"><span class="repo-name">fibonacci</span><span class="tag" style="color:#d9822b;border-color:#d9822b">Rust 1,29× plus rapide</span></div>
+            <p class="repo-desc">F(200 000) en grands entiers. <em>Additions de grands entiers : num-bigint plus rapide.</em></p>
+          </div>
+          <div class="repo-stat">B · Lisaac 261 ms · Rust 202 ms</div>
         </a>
       </div>
+      <p style="color:var(--muted);margin:22px 0 0;">Les anciens dépôts (lboy, lhash, lzip, lparticles…) restent en ligne mais leurs comparaisons avec Rust ne sont pas à algorithme égal. Méthode et données complètes : <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark">https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark</a>.</p>
     </section>
   </main>
 
   <footer class="frame" style="border-top:1px solid var(--rule);">
     <span class="edition">LisaacΩ Benchmarks · 2026</span>
-    <span>Compilé avec <code style="font-family:var(--mono);">-cop -hyper_boost -march=native</code></span>
+    <span>Données : <a href="https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark">lisaac-vs-rust-honest-benchmark</a></span>
   </footer>
 
   <script>
@@ -455,60 +500,20 @@
 
     const C_LISAAC = '#a62e21';
     const C_RUST = '#d9822b';
-    const C_NUMPY = '#62594e';
     const C_OTHER = '#ab9b86';
-
-    new Chart(document.getElementById('chartSort'), {
-      type: 'bar',
-      data: {
-        labels: ['LisaacΩ lsort', 'NumPy np.sort', 'Rust 1.99 sort', 'Python sorted()'],
-        datasets: [{
-          label: 'Millions / sec',
-          data: [154.9, 100.3, 46.9, 1.3],
-          backgroundColor: [C_LISAAC, C_NUMPY, C_RUST, C_OTHER]
-        }]
-      },
-      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
-    });
-
-    new Chart(document.getElementById('chartCsv'), {
-      type: 'bar',
-      data: {
-        labels: ['LisaacΩ lcsv', 'Rust 1.99 std', 'Python csv.reader'],
-        datasets: [{
-          label: 'Temps (ms)',
-          data: [50.6, 101.5, 1200.2],
-          backgroundColor: [C_LISAAC, C_RUST, C_OTHER]
-        }]
-      },
-      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
-    });
-
-    new Chart(document.getElementById('chartJson'), {
-      type: 'bar',
-      data: {
-        labels: ['Rust 1.99 (-O3)', 'LisaacΩ ljson', 'Python json.load'],
-        datasets: [{
-          label: 'Temps (ms)',
-          data: [48.2, 48.5, 661.8],
-          backgroundColor: [C_RUST, C_LISAAC, C_OTHER]
-        }]
-      },
-      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
-    });
-
-    new Chart(document.getElementById('chartLlm'), {
-      type: 'bar',
-      data: {
-        labels: ['LisaacΩ lllama (AVX2)', 'Rust 1.99 (-O3 native)'],
-        datasets: [{
-          label: 'Tokens / sec',
-          data: [301.8, 58.2],
-          backgroundColor: [C_LISAAC, C_RUST]
-        }]
-      },
-      options: { indexAxis: 'y', plugins: { legend: { display: false } } }
-    });
+    const DATA = {"lang-1t": [["nbody", 1.161], ["spectral-norm", 1.009], ["fannkuch-redux", 1.138], ["binary-trees", 0.97], ["mandelbrot", 0.952], ["fasta", 0.708], ["k-nucleotide", 0.933], ["reverse-complement", 0.643], ["pidigits", 4.69]], "wins": [["shapes-dyn", 1.146], ["shapes-enum", 0.942], ["alloc", 1.429], ["mersenne", 1.362], ["factorial", 0.742], ["fibonacci", 0.777]], "projects": [["lsort", 1.07], ["lcsv", 0.933], ["ljson", 1.206], ["lray", 1.183], ["lllama", 1.089]], "lang-mt": [["spectral-norm", 0.367], ["fannkuch-redux", 0.239], ["binary-trees", 0.273], ["mandelbrot", 0.231], ["k-nucleotide", 0.492], ["reverse-complement", 0.485]]};
+    for (const [suite, rows] of Object.entries(DATA)) {
+      const el = document.getElementById('chart_' + suite.replace('-', '_'));
+      if (!el) continue;
+      new Chart(el, {
+        type: 'bar',
+        data: { labels: rows.map(r => r[0]), datasets: [{ label: 'Temps Rust / temps Lisaac', data: rows.map(r => r[1]),
+          backgroundColor: rows.map(r => r[1] >= 1.1 ? C_LISAAC : (r[1] <= 1/1.1 ? C_RUST : C_OTHER)) }] },
+        options: { indexAxis: 'y', plugins: { legend: { display: false },
+          tooltip: { callbacks: { label: c => c.raw >= 1 ? 'Lisaac ' + c.raw.toFixed(2) + '× plus rapide' : 'Rust ' + (1/c.raw).toFixed(2) + '× plus rapide' } } },
+          scales: { x: { type: 'logarithmic', min: 0.2, max: 5, ticks: { callback: v => [0.25,0.5,1,2,4].includes(v) ? v + '×' : '' } } } }
+      });
+    }
 
     function scrollToSec(id, btn) {
       document.querySelectorAll('.sections button').forEach(b => b.removeAttribute('aria-current'));
@@ -525,41 +530,6 @@
       });
     }
 
-    const SNIPPETS = {
-      lsort: {
-        title: 'lsort · Tri Radix parallèle 10M uint32',
-        cmd: 'git clone https://github.com/je-tu-il/lsort-lisaac.git\n.\\bin\\lisaac.exe lsort.li -cop -hyper_boost -cc_option "-march=native" -q\n.\\lsort.exe 10000000',
-        out: 'Sortie mesurée : lsort (10000000 uint32, 8 COP workers + Radix Sort): 64.58 ms (154.9 M items/s) | verified=OK'
-      },
-      lllama: {
-        title: 'lllama · Inférence LLM Llama2-15M sur CPU',
-        cmd: 'git clone https://github.com/je-tu-il/lllama-lisaac.git\n.\\bin\\lisaac.exe lllama.li -hyper_boost -cc_option "-march=native -ffast-math" -q\n.\\lllama.exe stories15M.bin tokenizer.bin 200',
-        out: 'Sortie mesurée : Generated 200 tokens in 662.63 ms -> 301.83 tokens/sec'
-      },
-      lparticles: {
-        title: 'lparticles · Physique 100 000 particules AVX2',
-        cmd: 'git clone https://github.com/je-tu-il/lparticles-lisaac.git\n.\\bin\\lisaac.exe lparticles.li -cop -hyper_boost -cc_option "-march=native -ffast-math" -q\n.\\lparticles.exe 100000 600',
-        out: 'Sortie mesurée : lparticles (100000 particles, 600 frames, 8 COP workers + AVX2): 20.32 ms total -> 29532.5 FPS'
-      },
-      lhash: {
-        title: 'lhash · Hacheur parallèle multi-Go/s',
-        cmd: 'git clone https://github.com/je-tu-il/lhash-lisaac.git\n.\\bin\\lisaac.exe lhash.li -cop -hyper_boost -cc_option "-march=native" -q\n.\\lhash.exe stories15M.bin',
-        out: 'Sortie mesurée : lhash (LisaacOmega -cop, 8 workers): 60816028 bytes -> 788dbdb4180df330 in 3.24 ms (17.48 GB/s)'
-      }
-    };
-
-    function selectSnippet(key, btn) {
-      btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      const s = SNIPPETS[key];
-      document.getElementById('snipTitle').textContent = s.title;
-      document.getElementById('snipCmd').textContent = s.cmd;
-      document.getElementById('snipOut').textContent = s.out;
-    }
-
-    function copyCmd() {
-      navigator.clipboard.writeText(document.getElementById('snipCmd').textContent);
-    }
-  </script>
+    </script>
 </body>
 </html>
