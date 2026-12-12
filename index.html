@@ -183,7 +183,7 @@
       <nav class="sections" aria-label="Navigation des sections">
         <button aria-current="page" onclick="scrollToSec('kpis', this)">Chiffres clés</button>
         <button onclick="scrollToSec('charts', this)">Graphiques</button>
-        <button onclick="scrollToSec('cop-code', this)">Modèle -cop</button>
+        <button onclick="scrollToSec('cop-code', this)">Atouts du langage</button>
         <button onclick="scrollToSec('playground', this)">Tester en local</button>
         <button onclick="scrollToSec('projects', this)">Tous les résultats</button>
       </nav>
@@ -250,28 +250,21 @@
     </section>
 
     <!-- COP Model Section -->
-    <section id="cop-code" class="frame section-block cop-layout">
-      <div>
-        <p class="edition" style="color:var(--red-dark);margin:0 0 8px;"><span class="ink-dot"></span>Architecture -cop</p>
-        <h2 style="font:700 clamp(1.9rem,3.4vw,2.65rem)/1.05 var(--serif);letter-spacing:-.045em;margin:0 0 14px;">Concurrence sans verrous</h2>
-        <p style="color:var(--muted);margin:0 0 12px;">
-          En LisaacΩ, préfixer un prototype par <code style="font-family:var(--mono);font-weight:700;color:var(--ink);">-</code> transforme chaque clone en objet actif doté de son propre thread et de sa file FIFO.
-        </p>
-        <p style="color:var(--muted);margin:0;">
-          Les workers traitent leurs tranches en parallèle sans mutex ni contention mémoire, puis le compilateur génère du C compilé avec <code style="font-family:var(--mono);color:var(--ink);">-O3 -march=native</code>.
-        </p>
+    <section id="cop-code" class="frame section-block">
+      <div class="section-head"><h2>Les atouts du langage</h2></div>
+      <p style="color:var(--muted);margin:0 0 18px;">Au-delà des chronomètres : ce qui rend Lisaac Ω agréable à lire, à modifier et à faire écrire par une IA.</p>
+      <div class="charts-grid">
+        <div class="paper-card"><div class="paper-card-head"><h3>Une grammaire minuscule</h3></div><p style="color:var(--muted);margin:0;">Pas de mot-clé de contrôle : <code>if</code>, <code>while</code>, <code>times</code> sont de simples méthodes de la bibliothèque (<code>True.if</code> fait 4 lignes). Le langage tient en une vingtaine de mots réservés (<code>Header</code>, <code>Public</code>, <code>Inherit</code>…) ; l'analyseur syntaxique complet fait 2 439 lignes.</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>Un compilateur qu'on peut lire et modifier</h3></div><p style="color:var(--muted);margin:0;">Le compilateur est écrit en Lisaac (34 600 lignes dans 182 fichiers) et se compile lui-même. Ajouter une construction, c'est souvent écrire une méthode dans la bibliothèque, pas toucher au compilateur. À comparer avec plusieurs millions de lignes pour rustc + LLVM.</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>Facile à prendre en main pour une IA</h3></div><p style="color:var(--muted);margin:0;">Peu de constructions, une syntaxe uniforme (tout est envoi de message) et des noms de méthodes à mots-clés qui se lisent comme des phrases (<code>from 0 to n do</code>, <code>if c then</code>). Ce dépôt et un serveur Minecraft de 13 000 lignes de Lisaac ont été écrits avec une IA. Limite honnête : très peu de Lisaac dans les données d'entraînement, donc l'IA a besoin d'un guide (CLAUDE.md) et bute sur les pièges ci-dessous.</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>Contrats intégrés</h3></div><p style="color:var(--muted);margin:0;">Préconditions et postconditions (<code>[ ? {…} ]</code>) vérifiées en mode debug, retirées par <code>-boost</code> : le même code sert à tester et à produire.</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>Analyse globale du programme</h3></div><p style="color:var(--muted);margin:0;">Le compilateur voit tout le programme : il remplace la plupart des appels polymorphes par des appels directs (benchmark <code>shapes</code> : 1,15× plus rapide que <code>Box&lt;dyn&gt;</code>) et produit des binaires 3 à 6× plus petits.</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>Compilation vers C</h3></div><p style="color:var(--muted);margin:0;">Le C produit passe par GCC, Clang ou TCC : portable partout où il y a un compilateur C (Windows, Linux, Android, Arduino, WebAssembly), et on profite des optimisations de GCC sur le flottant (nbody 1,16×).</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>SIMD lisible</h3></div><p style="color:var(--muted);margin:0;"><code>Real64x4</code>, <code>Uint8x16</code> s'écrivent comme des nombres (<code>a * b + c</code>) : 6 des 9 programmes SIMD sont plus courts qu'en Rust avec <code>std::arch</code>.</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>Concurrence par objets actifs</h3></div><p style="color:var(--muted);margin:0;">Avec <code>-cop</code>, un prototype marqué <code>-</code> devient un acteur avec sa file de messages, sans verrou écrit à la main ; le modèle a une sémantique formelle (TLA+, Lean). Limite : le parallélisme de données simple (<code>Parallel</code>) ne marche plus.</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>Grands entiers et rationnels natifs</h3></div><p style="color:var(--muted);margin:0;"><code>ℤ</code>, <code>ℚ</code>, <code>ℝ</code>, <code>ℂ</code> dans la bibliothèque standard, avec multiplication Toom-Cook : pas de dépendance externe (pidigits 4,7×, Mersenne 1,36×).</p></div>
+        <div class="paper-card"><div class="paper-card-head"><h3>Pensé pour apprendre</h3></div><p style="color:var(--muted);margin:0;">Un « French corner » (<code>si … alors</code>, <code>répéter n fois</code>) pour les débutants, et 57 dossiers d'exemples, du jeu à la tortue graphique.</p></div>
       </div>
-      <pre class="code-sheet"><code><span class="code-comment">// Objet actif en LisaacΩ (-cop)</span>
-<span class="code-kw">Header</span>
-  <span class="code-sym">- name</span> := Sort_worker
-
-<span class="code-kw">Public</span>
-  <span class="code-sym">- new</span>:Self &lt;- clone
-
-  <span class="code-sym">- sort_bucket</span> (off, cnt:Int) dst d:Pointer reply r:Sort_reducer &lt;-
-  ( lsort_radix_bucket(d, off, cnt)
-    r.done  <span class="code-comment">// Message asynchrone, zéro lock</span>
-  )</code></pre>
     </section>
 
     <!-- Interactive Quickstart / Playground -->
